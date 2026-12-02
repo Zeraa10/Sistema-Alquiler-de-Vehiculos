@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
+from django.db.models import Q
 from core.models import (
     CategoriaLicencia,
     SubcategoriaLicencia,
@@ -132,16 +133,25 @@ class ClienteReservaForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Solo mostrar vehículos disponibles
-        self.fields['vehiculo'].queryset = Vehiculo.objects.filter(disponible=True)
+        # Solo vehículos disponibles; al editar se incluye el de la propia reserva,
+        # que quedó marcado como no disponible al reservarlo.
+        vehiculos = Vehiculo.objects.filter(disponible=True)
+        if self.instance.pk and self.instance.vehiculo_id:
+            vehiculos = Vehiculo.objects.filter(
+                Q(disponible=True) | Q(pk=self.instance.vehiculo_id)
+            )
+        self.fields['vehiculo'].queryset = vehiculos
         self.fields['vehiculo'].label = 'Vehículo'
         self.fields['fecha_inicio'].label = 'Fecha de Inicio'
         self.fields['fecha_fin'].label = 'Fecha de Fin'
+        # El total lo calcula el servidor; el campo solo se muestra.
         self.fields['total'].label = 'Total (COP)'
-        
+        self.fields['total'].required = False
+        self.fields['total'].disabled = True
+
         # Personalizar el texto de las opciones del vehículo para mostrar el precio
         choices = []
-        for vehiculo in Vehiculo.objects.filter(disponible=True):
+        for vehiculo in vehiculos:
             label = f"{vehiculo.marca} {vehiculo.modelo} - {vehiculo.placa} - ${vehiculo.costo_dia:,.0f}"
             choices.append((vehiculo.id, label))
         self.fields['vehiculo'].choices = choices
@@ -161,8 +171,11 @@ class ClienteReservaForm(forms.ModelForm):
                 estado__in=['pendiente', 'confirmada'],
                 fecha_fin__gte=fecha_inicio,
                 fecha_inicio__lte=fecha_fin
-            ).exists()
-            if conflicto:
+            )
+            if self.instance.pk:
+                # Al editar, la reserva no choca consigo misma.
+                conflicto = conflicto.exclude(pk=self.instance.pk)
+            if conflicto.exists():
                 raise ValidationError("El vehículo está reservado en las fechas seleccionadas.")
 
         return cleaned_data

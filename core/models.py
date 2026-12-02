@@ -57,7 +57,7 @@ class Reserva(models.Model):
     
     def calcular_total(self):
         """Calcula el total basado en días de alquiler"""
-        if self.fecha_inicio and self.fecha_fin and self.vehiculo:
+        if self.fecha_inicio and self.fecha_fin and self.vehiculo_id:
             dias = (self.fecha_fin - self.fecha_inicio).days + 1
             return self.vehiculo.costo_dia * dias
         return self.total

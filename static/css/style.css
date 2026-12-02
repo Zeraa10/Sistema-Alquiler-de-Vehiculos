@@ -1,0 +1,269 @@
+/* ALQUIZERA — estilos base compartidos.
+   Cada plantilla añade sus estilos propios en un bloque <style>;
+   aquí va lo común: layout, navegación, botones, formularios, tablas y alertas. */
+
+:root {
+    --primario: #007bff;
+    --primario-oscuro: #0056b3;
+    --secundario: #6c757d;
+    --secundario-oscuro: #5a6268;
+    --peligro: #dc3545;
+    --peligro-oscuro: #c82333;
+    --exito: #28a745;
+    --acento: #667eea;
+    --acento-2: #764ba2;
+    --fondo: #f4f6fb;
+    --superficie: #ffffff;
+    --borde: #dee2e6;
+    --texto: #333;
+    --texto-suave: #666;
+    --radio: 8px;
+    --sombra: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--texto);
+    background: var(--fondo);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a { color: var(--primario); }
+img { max-width: 100%; }
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+main.container { flex: 1; padding-top: 30px; padding-bottom: 40px; }
+
+/* ---------- Navegación ---------- */
+.navbar {
+    background: linear-gradient(135deg, var(--acento), var(--acento-2));
+    color: #fff;
+    box-shadow: var(--sombra);
+}
+
+.navbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.nav-brand h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+
+.nav-menu {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-menu a {
+    color: #fff;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: var(--radio);
+    transition: background 0.2s;
+}
+
+.nav-menu a:hover { background: rgba(255, 255, 255, 0.18); }
+.user-info { padding: 6px 12px; opacity: 0.85; font-weight: 600; }
+.nav-menu .btn-logout { background: rgba(0, 0, 0, 0.18); }
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--texto-suave);
+    font-size: 13px;
+    border-top: 1px solid var(--borde);
+    background: var(--superficie);
+}
+
+/* ---------- Botones ---------- */
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radio);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    background: var(--secundario);
+    color: #fff;
+}
+
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primario); }
+.btn-primary:hover { background: var(--primario-oscuro); }
+.btn-secondary { background: var(--secundario); }
+.btn-secondary:hover { background: var(--secundario-oscuro); }
+.btn-danger { background: var(--peligro); }
+.btn-danger:hover { background: var(--peligro-oscuro); }
+.btn-success { background: var(--exito); }
+.btn-success:hover { background: #218838; }
+.btn-outline { background: transparent; color: var(--primario); border-color: var(--primario); }
+.btn-outline:hover { background: var(--primario); color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 13px; }
+.btn-lg { padding: 12px 24px; font-size: 16px; }
+.btn-disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
+.btn-group, .actions-bar, .header-actions, .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.form-actions { margin-top: 20px; }
+.actions-bar { margin-bottom: 20px; }
+
+/* ---------- Encabezados y tarjetas ---------- */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.page-header h1, .page-header h2 { margin: 0; }
+
+.content-container, .form-container, .detail-card, .card, .table-container,
+.filter-container, .confirm-box, .auth-card {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.form-container { max-width: 720px; }
+.card-header { font-weight: 700; margin-bottom: 12px; }
+.card-footer { margin-top: 12px; border-top: 1px solid var(--borde); padding-top: 12px; }
+
+.detail-section { margin-bottom: 16px; }
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.detail-row .label, .info-label { color: var(--texto-suave); font-weight: 600; }
+.detail-row .value, .info-value { text-align: right; }
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--texto-suave);
+}
+
+/* ---------- Formularios ---------- */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 600; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="date"], input[type="tel"], input[type="file"], select, textarea, .filter-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ced4da;
+    border-radius: var(--radio);
+    font: inherit;
+    background: #fff;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primario);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
+
+.help-text, .form-text, .text-muted { color: var(--texto-suave); font-size: 13px; }
+.errorlist { list-style: none; margin: 6px 0 0; padding: 0; color: var(--peligro); font-size: 13px; }
+.checkbox-group, .checkbox-label { display: flex; align-items: center; gap: 8px; }
+.checkbox-label input { width: auto; }
+
+/* Los filtros van en fila: las plantillas ponen los campos dentro de .filter-group (flex). */
+.filter-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter-group .filter-input { width: auto; flex: 1 1 180px; }
+.filter-group .btn { flex: 0 0 auto; }
+.filter-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+
+/* ---------- Tablas ---------- */
+.table-container { padding: 0; overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); }
+.data-table th { background: #f8f9fa; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--texto-suave); }
+.data-table tr:hover td { background: #f8fbff; }
+
+/* ---------- Alertas y estados ---------- */
+.messages { margin-bottom: 20px; }
+.alert {
+    position: relative;
+    padding: 12px 40px 12px 16px;
+    border-radius: var(--radio);
+    border: 1px solid transparent;
+    margin-bottom: 10px;
+}
+.alert-success { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+.alert-info { background: #d1ecf1; color: #0c5460; border-color: #bee5eb; }
+.alert-warning, .warning-box { background: #fff3cd; color: #856404; border-color: #ffeeba; }
+.alert-danger, .alert-error, .error-box { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+.info-box { background: #e7f1ff; color: #004085; border: 1px solid #b8daff; }
+.warning-box, .error-box, .info-box { padding: 12px 16px; border-radius: var(--radio); margin-bottom: 16px; }
+.error-message { color: var(--peligro); }
+.alert .close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    border: 0;
+    background: none;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: inherit;
+}
+
+.badge, .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #e9ecef;
+    color: #495057;
+}
+.badge-pendiente, .badge-atrasado { background: #fff3cd; color: #856404; }
+.badge-confirmada, .badge-entregado, .badge-True { background: #d4edda; color: #155724; }
+.badge-cancelada, .badge-danado, .badge-False { background: #f8d7da; color: #721c24; }
+
+@media (max-width: 600px) {
+    /* Algunas plantillas apilan los filtros en columna: ahí el flex-basis sería el alto. */
+    .filter-group .filter-input { flex: 0 0 auto; width: 100%; }
+    .navbar .container { justify-content: center; }
+    .nav-menu { justify-content: center; }
+    .detail-row { flex-direction: column; gap: 2px; }
+    .detail-row .value { text-align: left; }
+}

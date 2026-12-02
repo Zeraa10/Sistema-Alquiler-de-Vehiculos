@@ -41,6 +41,16 @@ ALQUIZERA es una aplicación web para gestionar el alquiler de vehículos, desar
 
 -Enlaces directos para ver vehículos, iniciar sesión y registrarse.
 
+## **Capturas**
+
+| Inicio | Panel de administración |
+|---|---|
+| ![Inicio](docs/capturas/inicio.png) | ![Panel admin](docs/capturas/panel-admin.png) |
+| **Reservas (administrador)** | **Vehículos disponibles (cliente)** |
+| ![Reservas](docs/capturas/admin-reservas.png) | ![Vehículos](docs/capturas/cliente-vehiculos.png) |
+| **Nueva reserva** | **Mis reservas** |
+| ![Nueva reserva](docs/capturas/cliente-nueva-reserva.png) | ![Mis reservas](docs/capturas/cliente-mis-reservas.png) |
+
 ## **Tecnologías utilizadas**
 **Backend:** Django (Python)
 
@@ -90,7 +100,7 @@ Edita .env con:
 
 -Clave secreta de Django (SECRET_KEY).
 
--Otros parámetros necesarios (DEBUG, ALLOWED_HOSTS, etc.).
+-Otros parámetros necesarios (DEBUG, ALLOWED_HOSTS, etc.). `SECRET_KEY` es obligatoria: sin ella el proyecto no arranca.
 
 **5. Aplicar migraciones**
 ```
@@ -125,6 +135,29 @@ http://127.0.0.1:8000/panel-cliente/ → Panel de cliente (tras autenticarse).
 
 http://127.0.0.1:8000/panel-admin/ → Panel de administración (usuario admin).
 
+## **Reglas de negocio**
+
+- **Total de la reserva:** `costo_dia × días`, contando el día de inicio y el de fin. Lo calcula siempre el servidor.
+- **Cruce de fechas:** un vehículo no se puede reservar si ya tiene una reserva pendiente o confirmada en esas fechas.
+- **Facturación automática:** al confirmar una reserva se genera la factura `FCT-{id}-{código}`, una sola por reserva.
+- **Penalizaciones en la devolución:** atraso = 50 % del costo diario por día; daño = 20 % del total. Se suman a la factura.
+- **Cancelar no borra:** la reserva pasa a estado `cancelada` y el vehículo vuelve a quedar disponible.
+- **Aislamiento por cliente:** cada cliente solo ve y modifica sus propias reservas, facturas y devoluciones.
+
+## **Pruebas automatizadas**
+
+```
+python manage.py test core
+```
+
+16 pruebas cubren el cálculo de totales, la facturación, las penalizaciones, el cruce de fechas, los permisos por rol y el aislamiento entre clientes. Para correrlas sin PostgreSQL:
+
+```
+# PowerShell
+$env:DB_ENGINE="django.db.backends.sqlite3"; $env:DB_NAME=":memory:"; $env:SECRET_KEY="pruebas"
+python manage.py test core
+```
+
 ## **Estructura del proyecto**
 
 ```
@@ -133,7 +166,6 @@ alquiler-vehiculos/
 ├─ core/                   # App principal de la aplicación
 │  ├─ models.py            # Modelos: Cliente, Vehiculo, Reserva, Devolucion, Factura, Licencias...
 │  ├─ forms.py             # Formularios basados en ModelForm
-│  ├─ views.py             # Vistas generales
 │  ├─ views/
 │  │  ├─ auth_views.py             # Login, registro, logout y redirecciones por rol
 │  │  ├─ home_views.py             # Landing page / Home
@@ -145,8 +177,11 @@ alquiler-vehiculos/
 │  │  ├─ factura_views.py          # CRUD de Factura
 │  │  ├─ categoria_licencia_views.py
 │  │  └─ subcategoria_licencia_views.py
+│  ├─ mixins.py            # AdminRequiredMixin (protege las vistas de administración)
+│  ├─ tests.py             # Pruebas automatizadas (reglas de negocio, permisos, regresiones)
 │  ├─ urls.py              # Rutas de la app core
 │  └─ migrations/          # Migraciones del modelo
+├─ static/css/style.css    # Estilos base compartidos
 ├─ templates/              # Plantillas HTML
 │  ├─ base.html
 │  ├─ home.html
@@ -159,6 +194,8 @@ alquiler-vehiculos/
 │  ├─ devolucion/...
 │  ├─ factura/...
 │  └─ (resto de carpetas por módulo)
+├─ docs/                   # Historial de mejoras e instrucciones de actualización
+├─ CHANGELOG.md
 ├─ requirements.txt
 ├─ manage.py
 └─ .env.example

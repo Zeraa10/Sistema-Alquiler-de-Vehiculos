@@ -43,12 +43,8 @@ venv.bak/
 db.sqlite3
 *.sqlite3
 
-# Media
+# Media (imágenes subidas por usuarios)
 media/
-*.jpg
-*.jpeg
-*.png
-*.gif
 
 # Environment variables (CRITICAL - NEVER COMMIT)
 .env
@@ -57,7 +53,7 @@ media/
 
 # Django static files
 staticfiles/
-/static/
+# (static/ sí se versiona: contiene el CSS del proyecto)
 
 # Logs
 *.log

@@ -106,14 +106,8 @@ class ClienteNuevaReservaView(LoginRequiredMixin, CreateView):
             form.instance.cliente = cliente
             form.instance.estado = 'pendiente'
             
-            # Calcular total automáticamente si no se proporcionó
-            if not form.instance.total or form.instance.total == 0:
-                vehiculo = form.instance.vehiculo
-                fecha_inicio = form.instance.fecha_inicio
-                fecha_fin = form.instance.fecha_fin
-                if vehiculo and fecha_inicio and fecha_fin:
-                    dias = (fecha_fin - fecha_inicio).days + 1
-                    form.instance.total = vehiculo.costo_dia * dias
+            # El total siempre lo calcula el servidor (nunca se confía en el navegador)
+            form.instance.total = form.instance.calcular_total()
             
             # Guardar la reserva
             reserva = form.save()
@@ -453,8 +447,11 @@ class ClienteReservaCancelarView(LoginRequiredMixin, DeleteView):
         except Cliente.DoesNotExist:
             return Reserva.objects.none()
     
-    def delete(self, request, *args, **kwargs):
-        reserva = self.get_object()
+    def form_valid(self, form):
+        # Desde Django 4, DeleteView llama a form_valid() y no a delete():
+        # se sobrescribe form_valid para CANCELAR la reserva en lugar de borrarla.
+        request = self.request
+        reserva = self.object
         vehiculo = reserva.vehiculo
         
         # Cambiar estado a cancelada en lugar de eliminar
